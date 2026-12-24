@@ -234,4 +234,21 @@ test('parse to hex - invalid string', () => {
   }
 })
 
+test('parse to hex - not six hex digits', () => {
+  assert.throws(() => parseToHex('red'), /Invalid Hex String/)
+  assert.throws(() => parseToHex('#xyz'), /Invalid Hex String/)
+  assert.throws(() => parseToHex('#abcd'), /Invalid Hex String/)
+})
+
+test('hsl to rgb - full turn', () => {
+  assert.equal(hslToRGB(360, 100, 50), { r: 255, g: 0, b: 0 })
+  assert.equal(hslToRGB(480, 100, 50), { r: 0, g: 255, b: 0 })
+  assert.equal(parseToHex('hsl(360, 100%, 50%)'), 'ff0000')
+})
+
+test('hsl to rgb - float residue', () => {
+  assert.equal(hslToRGB(0, 100, 10), { r: 51, g: 0, b: 0 })
+  assert.equal(hslToRGB(0, 20, 50), { r: 153, g: 102, b: 102 })
+})
+
 test.run()

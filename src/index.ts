@@ -2,7 +2,9 @@ import { normalizeHex } from './lib/color'
 import { matrix3x3x1Multiplication } from './lib/math'
 
 const padHex = d => (parseInt(d, 16) < 16 ? `0${d}` : d)
-const toRGBIndex = (val, lMultiplier) => Math.ceil((val + lMultiplier) * 255)
+// rounded first, so that a float residue like 51.00000000000001 is not raised to 52
+const toRGBIndex = (val, lMultiplier) =>
+  Math.ceil(Number(((val + lMultiplier) * 255).toFixed(8)))
 
 const CIEEpsilon = 216 / 24389
 const CIEKappa = 24389 / 27
@@ -74,7 +76,7 @@ export function hslToRGB(h: number, s: number, l: number): RGB {
   const luminanceInBinary = l > 100 ? 1 : l / 100
   const saturationInBinary = s > 100 ? 1 : s / 100
   const chroma = (1 - Math.abs(2 * luminanceInBinary - 1)) * saturationInBinary
-  const huePoint = h > 360 ? (h - 360) / 60 : h / 60
+  const huePoint = (h % 360) / 60
   const secondaryChroma = chroma * (1 - Math.abs((huePoint % 2) - 1))
   const lightnessMultiplier = luminanceInBinary - chroma / 2
 
@@ -236,7 +238,7 @@ export function parseToHex(colorstring: string): string {
     }
     default: {
       const _value = normalizeHex(colorstring)
-      if (_value.length > 6) {
+      if (!/^[0-9a-f]{6}$/.test(_value)) {
         throw new Error('Invalid Hex String')
       }
       return _value
